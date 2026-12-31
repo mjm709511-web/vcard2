@@ -6,7 +6,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [strong, weak]
+        v: [strong, weak, tiktok]
     steps:
       - uses: actions/checkout@v5
         with: { repository: deptokhan/MemeMic, ref: de50d62f10d1cca618ea0b008226156459245ee2 }
@@ -30,16 +30,20 @@ jobs:
               open(p, "w", encoding="utf-8").write(s.replace(a, b))
           d = "app/src/main/kotlin/com/mememic/app/"
           M = d + "MainActivity.kt"
-          weak = os.environ["V"] == "weak"
-          sub("app/src/main/AndroidManifest.xml", "Momo Mic", "Momo خفيف" if weak else "Momo قوي")
+          weak = os.environ["V"] != "strong"
+          live = os.environ["V"] == "tiktok"
+          sub("app/src/main/AndroidManifest.xml", "Momo Mic", "Momo لايف" if live else "Momo خفيف" if weak else "Momo قوي")
           if weak:
-              sub("app/build.gradle.kts", '".custom"', '".weak"')
+              sub("app/build.gradle.kts", '".custom"', '".live"' if live else '".weak"')
               sub(d + "ShellService.kt", "wet * echo * 10f", "wet * echo")
               sub(M, "paint(root)\n", "\n")
               sub(M, "Color.WHITE, dpf(12)", "Ui.SURFACE2, dpf(12)")
               sub(M, "14f, Color.BLACK", "14f, Ui.TEXT")
               sub(M, "13f, Color.BLACK, true).apply {", "13f, Ui.TEXT, true).apply {")
               sub(M, "Color.rgb(230, 230, 230)", "Ui.SURFACE2")
+          if live:
+              sub(M, "Engine.setFx(p)", "p[0] = minOf(p[0], 1.5f); p[2] = 0f; p[4] = minOf(p[4], 1f); p[13] = minOf(p[13], 0.2f); Engine.setFx(p)")
+              sub(d + "ShellService.kt", "var s = (lim * 32767).toInt()", "var s = (lim * 19000).toInt()")
       - run: ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: "apk-${{ matrix.v }}", path: app/build/outputs/apk/debug/app-debug.apk }
