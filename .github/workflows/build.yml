@@ -18,7 +18,7 @@ jobs:
       - name: mixer
         shell: python
         run: |
-          exec("".join(open("me/part%d.py" % i, encoding="utf-8").read() for i in (1, 2, 3, 4, 5, 6)))
+          exec("".join(open("me/part%d.py" % i, encoding="utf-8").read() for i in (1, 2, 3, 4, 5, 6, 7)))
       - name: version
         shell: python
         env: { V: "${{ matrix.v }}" }
